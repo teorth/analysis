@@ -195,7 +195,7 @@ Compare with Mathlib's {name}`Nat.pow_zero` -/
 @[simp]
 theorem Nat.pow_zero (m: Nat) : m ^ (0:Nat) = 1 := recurse_zero (fun _ prod ↦ prod * m) _
 
-/-- Definition 2.3.11 (Exponentiation for natural numbers, successor) -/
+/-- Definition 2.3.11 (Exponentiation for natural numbers, zero to the zero power) -/
 @[simp]
 theorem Nat.zero_pow_zero : (0:Nat) ^ 0 = 1 := recurse_zero (fun _ prod ↦ prod * 0) _
 
