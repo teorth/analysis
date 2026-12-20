@@ -22,8 +22,23 @@ def ConcreteBooleanAlgebra.isSigmaAlgebra.toSigmaAlgebra {X: Type*} {B: Concrete
   { countable_union_mem := h }
 
 /-- Exercise 1.4.10 -/
-theorem ConcreteBooleanAlgebra.isAtomic.isSigmaAlgebra {X: Type*} {B: ConcreteBooleanAlgebra X} (h: B.isAtomic) : B.isSigmaAlgebra :=
-  by sorry
+theorem ConcreteBooleanAlgebra.isAtomic.isSigmaAlgebra {X: Type*} {B: ConcreteBooleanAlgebra X} (h: B.isAtomic) : B.isSigmaAlgebra := by
+  obtain ⟨I, parts, hI, rfl⟩ := h
+  intro E hE
+  choose J hJ using hE
+  refine ⟨⋃ n, J n, ?_⟩
+  ext x
+  simp only [Set.mem_iUnion]
+  constructor
+  · rintro ⟨n, hx⟩
+    rw [hJ n] at hx
+    obtain ⟨i, hi⟩ := Set.mem_iUnion.mp hx
+    obtain ⟨hiJ, hxi⟩ := Set.mem_iUnion.mp hi
+    exact ⟨i, ⟨n, hiJ⟩, hxi⟩
+  · rintro ⟨i, ⟨n, hiJ⟩, hxi⟩
+    refine ⟨n, ?_⟩
+    rw [hJ n]
+    exact Set.mem_iUnion.mpr ⟨i, Set.mem_iUnion.mpr ⟨hiJ, hxi⟩⟩
 
 /-- Exercise 1.4.11 -/
 theorem LebesgueMeasurable.boolean_algebra.isSigmaAlgebra (d:ℕ) : (LebesgueMeasurable.boolean_algebra d).isSigmaAlgebra :=
