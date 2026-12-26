@@ -1641,11 +1641,85 @@ theorem Lebesgue_measure.union {d:ℕ} {E F: Set (EuclideanSpace' d)} (hE: Lebes
 
 /-- Exercise 1.2.11(a) (Upward monotone convergence). -/
 theorem Lebesgue_measure.upward_monotone_convergence {d:ℕ} {E: ℕ → Set (EuclideanSpace' d)} (hE: ∀ n, LebesgueMeasurable (E n)) (hmono: ∀ n, E n ⊆ E (n + 1)) : Filter.atTop.Tendsto (fun n ↦ Lebesgue_measure (E n)) (nhds (Lebesgue_measure (⋃ n, E n))) := by
-  sorry
+  have hE': Monotone E := monotone_nat_of_le_succ hmono
+  -- write the union as a disjoint union of the successive differences
+  have hF: ∀ n, LebesgueMeasurable (disjointed E n) := by
+    intro n
+    cases n with
+    | zero => rw [disjointed_zero]; exact hE 0
+    | succ n =>
+      have h : disjointed E (n+1) = E (n+1) \ E n := by simpa using hE'.disjointed_succ (not_isMax n)
+      rw [h, Set.sdiff_eq]
+      exact (hE (n+1)).inter (hE n).complement
+  let φ: ENNReal →+ EReal := ⟨⟨((↑) : ENNReal → EReal), EReal.coe_ennreal_zero⟩, EReal.coe_ennreal_add⟩
+  set a: ℕ → ENNReal := fun n => (Lebesgue_measure (disjointed E n)).toENNReal with ha
+  have hcoe: ∀ n, Lebesgue_measure (disjointed E n) = (a n : EReal) := fun n =>
+    (EReal.coe_toENNReal (Lebesgue_outer_measure.nonneg _)).symm
+  have hpartial: ∀ n, Lebesgue_measure (E n) = ((∑ i ∈ Finset.range (n+1), a i : ENNReal) : EReal) := by
+    intro n
+    have hunion: E n = ⋃ i : Fin (n+1), disjointed E i := by
+      have h := congrArg (fun F => F n) (partialSups_disjointed E)
+      rw [hE'.partialSups_eq, partialSups_eq_biSup] at h
+      rw [← h]
+      ext x
+      simp only [Set.iSup_eq_iUnion, Set.mem_iUnion]
+      exact ⟨fun ⟨i, hi, hx⟩ => ⟨⟨i, Nat.lt_succ_of_le hi⟩, hx⟩,
+        fun ⟨i, hx⟩ => ⟨i, Nat.le_of_lt_succ i.isLt, hx⟩⟩
+    conv_lhs => rw [hunion]
+    rw [Lebesgue_measure.finite_union (fun i : Fin (n+1) => hF i)
+        (fun i _ j _ hij => disjoint_disjointed E (Fin.val_injective.ne hij)),
+      tsum_fintype, ← Fin.sum_univ_eq_sum_range]
+    change _ = φ _
+    rw [map_sum]
+    exact Finset.sum_congr rfl (fun i _ => hcoe i)
+  have htotal: Lebesgue_measure (⋃ n, E n) = ((∑' i, a i : ENNReal) : EReal) := by
+    rw [← iUnion_disjointed, Lebesgue_measure.countable_union hF
+      (fun i _ j _ hij => disjoint_disjointed E hij), tsum_congr hcoe]
+    exact (CompleteLattice.summable.hasSum.map φ continuous_coe_ennreal_ereal).tsum_eq
+  rw [htotal, funext hpartial]
+  exact (continuous_coe_ennreal_ereal.tendsto _).comp
+    ((ENNReal.tendsto_nat_tsum a).comp (Filter.tendsto_add_atTop_nat 1))
 
 /-- Exercise 1.2.11(b) (Downward monotone convergence). -/
 theorem Lebesgue_measure.downward_monotone_convergence {d:ℕ} {E: ℕ → Set (EuclideanSpace' d)} (hE: ∀ n, LebesgueMeasurable (E n)) (hmono: ∀ n, E (n+1) ⊆ E n) (hfin: ∃ n, Lebesgue_measure (E n) < ⊤) : Filter.atTop.Tendsto (fun n ↦ Lebesgue_measure (E n)) (nhds (Lebesgue_measure (⋂ n, E n))) := by
-  sorry
+  have hE': Antitone E := antitone_nat_of_succ_le hmono
+  obtain ⟨N, hN⟩ := hfin
+  set I := ⋂ n, E n with hI
+  have hImes: LebesgueMeasurable I := LebesgueMeasurable.countable_inter hE
+  have hdiff: ∀ A: Set (EuclideanSpace' d), LebesgueMeasurable A → A ⊆ E N →
+      LebesgueMeasurable (E N \ A) ∧
+      (Lebesgue_measure A).toReal = (Lebesgue_measure (E N)).toReal - (Lebesgue_measure (E N \ A)).toReal ∧
+      Lebesgue_measure (E N \ A) = ((Lebesgue_measure (E N \ A)).toReal : EReal) ∧
+      Lebesgue_measure A = ((Lebesgue_measure A).toReal : EReal) := by
+    intro A hA hsub
+    have hmes: LebesgueMeasurable (E N \ A) := by
+      rw [Set.sdiff_eq]; exact (hE N).inter hA.complement
+    have hfinite: ∀ B ⊆ E N, Lebesgue_measure B = ((Lebesgue_measure B).toReal : EReal) :=
+      fun B hB => (EReal.coe_toReal ((Lebesgue_outer_measure.mono hB).trans_lt hN).ne
+        (ne_bot_of_le_ne_bot EReal.zero_ne_bot (Lebesgue_outer_measure.nonneg _))).symm
+    have hsum := Lebesgue_measure.union hA hmes Set.disjoint_sdiff_right.inter_eq
+    rw [Set.union_sdiff_cancel hsub, hfinite A hsub, hfinite _ Set.sdiff_subset,
+      hfinite _ subset_rfl, ← EReal.coe_add, EReal.coe_eq_coe_iff] at hsum
+    exact ⟨hmes, by linarith, hfinite _ Set.sdiff_subset, hfinite A hsub⟩
+  have hsub: ∀ n, E (n+N) ⊆ E N := fun n => hE' (Nat.le_add_left N n)
+  have hIsub: I ⊆ E N := Set.iInter_subset E N
+  -- the complements of `E (n+N)` in `E N` increase to the complement of the intersection
+  have hup := Lebesgue_measure.upward_monotone_convergence
+    (E := fun n => E N \ E (n+N)) (fun n => (hdiff _ (hE _) (hsub n)).1)
+    (fun n => Set.sdiff_subset_sdiff_right (hE' (by omega)))
+  have hunion: ⋃ n, E N \ E (n+N) = E N \ I := by
+    rw [← Set.sdiff_iInter, hI, hE'.iInter_nat_add]
+  rw [hunion] at hup
+  have hIc := hdiff I hImes hIsub
+  rw [hIc.2.2.1] at hup
+  have hreal := (EReal.tendsto_toReal (EReal.coe_ne_top _) (EReal.coe_ne_bot _)).comp hup
+  have hval: (fun n => Lebesgue_measure (E (n+N))) = fun n =>
+      (((Lebesgue_measure (E N)).toReal - (Lebesgue_measure (E N \ E (n+N))).toReal : ℝ) : EReal) :=
+    funext (fun n => by
+      rw [← (hdiff _ (hE (n+N)) (hsub n)).2.1]
+      exact (hdiff _ (hE (n+N)) (hsub n)).2.2.2)
+  rw [← Filter.tendsto_add_atTop_iff_nat N, hval, hIc.2.2.2, hIc.2.1]
+  exact EReal.tendsto_coe.2 (hreal.const_sub _)
 
 /-- Exercise 1.2.11 (c) (counterexample). -/
 example : ∃ (d:ℕ) (E: ℕ → Set (EuclideanSpace' d)) (hE: ∀ n, LebesgueMeasurable (E n)) (hmono: ∀ n, E (n+1) ⊆ E n), ¬ Filter.atTop.Tendsto (fun n ↦ Lebesgue_measure (E n)) (nhds (Lebesgue_measure (⋂ n, E n))) := by sorry
