@@ -184,7 +184,7 @@ abbrev resistance_unit := voltage_unit - current_unit
 abbrev Resistance := Scalar resistance_unit
 abbrev ohm:Resistance := StandardUnit _
 
-abbrev inductance_unit := voltage_unit - (2 • current_unit)
+abbrev inductance_unit := voltage_unit + time_unit - current_unit
 abbrev Inductance := Scalar inductance_unit
 abbrev henry:Inductance := StandardUnit _
 
@@ -192,7 +192,7 @@ abbrev magnetic_flux_unit := voltage_unit + time_unit
 abbrev MagneticFlux := Scalar magnetic_flux_unit
 abbrev weber:MagneticFlux := StandardUnit _
 
-abbrev magnetic_flux_density_unit := magnetic_flux_unit - length_unit
+abbrev magnetic_flux_density_unit := magnetic_flux_unit - (2 • length_unit)
 abbrev MagneticFluxDensity := Scalar magnetic_flux_density_unit
 abbrev tesla:MagneticFluxDensity := StandardUnit _
 
@@ -200,11 +200,32 @@ abbrev tesla:MagneticFluxDensity := StandardUnit _
 abbrev c : Speed := 299792458 • StandardUnit _ -- speed of light in vacuum
 noncomputable abbrev h : Scalar (energy_unit + time_unit) := (6.62607015 * (10:ℝ)^(-34:ℤ)) • StandardUnit _ -- Planck's constant
 noncomputable abbrev e : Charge := (1.602176634 * (10:ℝ)^(-19:ℤ)) • StandardUnit _ -- elementary charge
-noncomputable abbrev ε₀ : Capacitance := (8.854187817 * (10:ℝ)^(-12:ℤ)) • StandardUnit _ -- vacuum permittivity
-noncomputable abbrev μ₀ : Inductance := (4 * Real.pi * (10:ℝ)^(-7:ℤ)) • StandardUnit _ -- vacuum permeability
+noncomputable abbrev ε₀ : Scalar (capacitance_unit - length_unit) := (8.854187817 * (10:ℝ)^(-12:ℤ)) • StandardUnit _ -- vacuum permittivity
+noncomputable abbrev μ₀ : Scalar (inductance_unit - length_unit) := (4 * Real.pi * (10:ℝ)^(-7:ℤ)) • StandardUnit _ -- vacuum permeability
 noncomputable abbrev g : Acceleration := (9.80665:ℝ) • StandardUnit _ -- standard acceleration of gravity
-noncomputable abbrev k : Scalar (energy_unit + temperature_unit) := (1.380649 * (10:ℝ)^(-23:ℤ)) • StandardUnit _ -- Boltzmann constant
-noncomputable abbrev N_A : Amount := (6.02214076 * (10:ℝ)^(23:ℤ)) • StandardUnit _ -- Avogadro's number
+noncomputable abbrev k : Scalar (energy_unit - temperature_unit) := (1.380649 * (10:ℝ)^(-23:ℤ)) • StandardUnit _ -- Boltzmann constant
+noncomputable abbrev N_A : Scalar (-amount_unit) := (6.02214076 * (10:ℝ)^(23:ℤ)) • StandardUnit _ -- Avogadro's number
+
+/-- Dimensional sanity checks: Boltzmann's constant times a temperature is an energy; the product
+of the vacuum permittivity, the vacuum permeability and the square of the speed of light is
+dimensionless; a henry is a weber per ampere, or a joule per square ampere; and a tesla is a
+kilogram per ampere per square second. -/
+example : (energy_unit - temperature_unit) + temperature_unit = energy_unit := by abel
+
+example : (capacitance_unit - length_unit) + (inductance_unit - length_unit) + 2 • speed_unit = 0 := by
+  simp only [capacitance_unit, inductance_unit, voltage_unit, charge_unit, energy_unit, speed_unit]
+  module
+
+example : inductance_unit = magnetic_flux_unit - current_unit := rfl
+
+example : inductance_unit = energy_unit - 2 • current_unit := by
+  simp only [inductance_unit, voltage_unit, charge_unit]
+  module
+
+example : magnetic_flux_density_unit = mass_unit - 2 • time_unit - current_unit := by
+  simp only [magnetic_flux_density_unit, magnetic_flux_unit, voltage_unit, charge_unit, energy_unit,
+    speed_unit]
+  module
 
 
 
