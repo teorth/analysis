@@ -190,8 +190,43 @@ def IsPartition.to_ConcreteBooleanAlgebra {I X: Type*} {atoms: I → Set X} (h_p
   {
     measurable := fun E => ∃ J: Set I, E = ⋃ i ∈ J, atoms i
     empty_mem := ⟨∅, by simp⟩
-    compl_mem := by sorry
-    union_mem := by sorry
+    compl_mem := by
+      intro E hE
+      obtain ⟨J, rfl⟩ := hE
+      refine ⟨Jᶜ, ?_⟩
+      ext x
+      constructor
+      · intro hx
+        have hx_univ : x ∈ ⋃ i, atoms i := by
+          rw [h_part.2]
+          exact Set.mem_univ x
+        obtain ⟨i, hxi⟩ := Set.mem_iUnion.mp hx_univ
+        refine Set.mem_iUnion.mpr ⟨i, Set.mem_iUnion.mpr ⟨?_, hxi⟩⟩
+        intro hiJ
+        exact hx (Set.mem_iUnion.mpr ⟨i, Set.mem_iUnion.mpr ⟨hiJ, hxi⟩⟩)
+      · intro hx hxE
+        obtain ⟨i, hi⟩ := Set.mem_iUnion.mp hx
+        obtain ⟨hiJ, hxi⟩ := Set.mem_iUnion.mp hi
+        obtain ⟨j, hj⟩ := Set.mem_iUnion.mp hxE
+        obtain ⟨hjJ, hxj⟩ := Set.mem_iUnion.mp hj
+        have hij : i = j := by
+          by_contra hne
+          exact Set.disjoint_left.mp (h_part.1 (Set.mem_univ i) (Set.mem_univ j) hne) hxi hxj
+        exact hiJ (hij ▸ hjJ)
+    union_mem := by
+      intro E F hE hF
+      obtain ⟨J, rfl⟩ := hE
+      obtain ⟨K, rfl⟩ := hF
+      refine ⟨J ∪ K, ?_⟩
+      ext x
+      simp only [Set.mem_union, Set.mem_iUnion]
+      constructor
+      · rintro (⟨i, hiJ, hxi⟩ | ⟨i, hiK, hxi⟩)
+        · exact ⟨i, Or.inl hiJ, hxi⟩
+        · exact ⟨i, Or.inr hiK, hxi⟩
+      · rintro ⟨i, hi | hi, hxi⟩
+        · exact Or.inl ⟨i, hi, hxi⟩
+        · exact Or.inr ⟨i, hi, hxi⟩
   }
 
 theorem IsPartition.discrete (X:Type*) : IsPartition (fun x:X ↦ {x}) := by
