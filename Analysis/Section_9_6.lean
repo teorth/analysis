@@ -130,9 +130,9 @@ theorem IsMinOn.of_continuous_on_compact {a b:ℝ} (h:a < b) {f:ℝ → ℝ} (hf
   ∃ xmin ∈ Set.Icc a b, IsMinOn f (.Icc a b) xmin := by
   sorry
 
-example : IsMaxOn (fun x ↦ x^2) (.Icc (-2) 2) 2 := by sorry
+example : IsMaxOn (fun x:ℝ ↦ x^2) (.Icc (-2) 2) 2 := by sorry
 
-example : IsMaxOn (fun x ↦ x^2) (.Icc (-2) 2) (-2) := by sorry
+example : IsMaxOn (fun x:ℝ ↦ x^2) (.Icc (-2) 2) (-2) := by sorry
 
 theorem sSup.of_isMaxOn {f:ℝ → ℝ} {X:Set ℝ} {x₀:ℝ} (hx₀: x₀ ∈ X) (h: IsMaxOn f X x₀) :
   sSup (f '' X) = f x₀ := by

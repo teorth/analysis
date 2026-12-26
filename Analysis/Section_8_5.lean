@@ -361,7 +361,7 @@ def Ex_8_5_5_b : Decidable (∀ (X Y:Type) (h: LinearOrder Y) (f:X → Y), ∃ h
 /-- Exercise 8.5.6 -/
 abbrev OrderIdeals (X: Type) [PartialOrder X] : Set (Set X) := .Iic '' (.univ : Set X)
 
-def OrderIdeals.iso {X: Type} [PartialOrder X] : X ≃o OrderIdeals X := {
+noncomputable def OrderIdeals.iso {X: Type} [PartialOrder X] : X ≃o OrderIdeals X := {
   toFun x := ⟨ .Iic x, by simp ⟩
   invFun := by sorry
   left_inv := by sorry
@@ -392,7 +392,8 @@ instance Lex'.partialOrder {X Y: Type} [PartialOrder X] [PartialOrder Y] : Parti
   le_trans := by sorry
 }
 
-instance Lex'.linearOrder {X Y:Type} [LinearOrder X] [LinearOrder Y] : LinearOrder (Lex' (X × Y)) := by sorry
+noncomputable instance Lex'.linearOrder {X Y:Type} [LinearOrder X] [LinearOrder Y] :
+    LinearOrder (Lex' (X × Y)) := LinearOrder.mk (by sorry)
 
 instance Lex'.WellFoundedLT {X Y:Type} [LinearOrder X] [WellFoundedLT X] [LinearOrder Y] [WellFoundedLT Y]:
   WellFoundedLT (Lex' (X × Y)) := by sorry
