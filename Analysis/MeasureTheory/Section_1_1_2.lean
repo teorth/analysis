@@ -1250,8 +1250,10 @@ abbrev Isometric {d:ℕ} (E F: Set (EuclideanSpace' d)) : Prop :=
 /-- Exercise 1.1.17 -/
 theorem JordanMeasurable.measure_of_equidecomposable {d n:ℕ} {E F: Set (EuclideanSpace' d)}
   (hE: JordanMeasurable E) (hF: JordanMeasurable F)
-  {P Q: Fin n → Set (EuclideanSpace' d)} (hPQ: ∀ i, Isometric (P i) (Q i))
-  (hPE: E = ⋃ i, P i) (hQF: F = ⋃ i, Q i) (hPdisj: Set.PairwiseDisjoint .univ P)
+  {P Q: Fin n → Set (EuclideanSpace' d)} (hP: ∀ i, JordanMeasurable (P i))
+  (hPQ: ∀ i, Isometric (P i) (Q i))
+  (hPE: E = ⋃ i, P i) (hQF: F = ⋃ i, Q i)
+  (hPdisj: Set.PairwiseDisjoint .univ (fun i ↦ (interior (P i))))
   (hQdisj: Set.PairwiseDisjoint .univ (fun i ↦ (interior (Q i)))) : hE.measure = hF.measure := by
   sorry
 
@@ -1271,7 +1273,8 @@ theorem JordanMeasurable.iff_boundary_null {d:ℕ} {E: Set (EuclideanSpace' d)} 
   JordanMeasurable E ↔ JordanMeasurable.null (frontier E) := by sorry
 
 /-- The unit square with all rational points removed (not Jordan measurable). -/
-abbrev bullet_riddled_square : Set (EuclideanSpace' 2) := { x | ∀ i, x i ∈ Set.Icc 0 1 ∧ x i ∉ (fun (q:ℚ) ↦ (q:ℝ)) '' .univ}
+abbrev bullet_riddled_square : Set (EuclideanSpace' 2) :=
+  { x | (∀ i, x i ∈ Set.Icc 0 1) ∧ ¬ ∀ i, x i ∈ (fun (q:ℚ) ↦ (q:ℝ)) '' .univ}
 
 /-- The set of rational points in the unit square (not Jordan measurable). -/
 abbrev bullets : Set (EuclideanSpace' 2) := { x | ∀ i, x i ∈ Set.Icc 0 1 ∧ x i ∈ (fun (q:ℚ) ↦ (q:ℝ)) '' .univ}

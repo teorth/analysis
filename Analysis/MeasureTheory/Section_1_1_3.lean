@@ -1115,7 +1115,8 @@ theorem RiemannIntegrableOn.measurable_lower {I: BoundedInterval}
 /-- Exercise 1.1.25 (Area interpretation, integrability criterion) -/
 -- A function is Riemann integrable iff the regions above and below its graph are both Jordan measurable.
 theorem JordanMeasurable.iff_integrable {I: BoundedInterval} (hI: I = Icc I.a I.b)
-  {f: ℝ → ℝ} (hf: ∃ M, ∀ x ∈ I.toSet, |f x| ≤ M) : RiemannIntegrableOn f I ↔
+  (hnonempty : I.toSet.Nonempty) {f: ℝ → ℝ} (hf: ∃ M, ∀ x ∈ I.toSet, |f x| ≤ M) :
+  RiemannIntegrableOn f I ↔
   JordanMeasurable { p:EuclideanSpace' 2 | p 0 ∈ I.toSet ∧ 0 ≤ p 1 ∧ p 1 ≤ f (p 0) } ∧
   JordanMeasurable { p:EuclideanSpace' 2 | p 0 ∈ I.toSet ∧ f (p 0) ≤ p 1 ∧ p 1 ≤ 0 }
   := by sorry
