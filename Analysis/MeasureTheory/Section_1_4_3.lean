@@ -449,14 +449,8 @@ open MeasureTheory
 noncomputable def CountablyAdditiveMeasure.toMeasure {X:Type*} {B: ConcreteSigmaAlgebra X} (μ: CountablyAdditiveMeasure B) :
   @Measure X B.measurableSpace :=
   let _measurable := B.measurableSpace
-  {
-      measureOf E := (μ.measure E).toENNReal
-      empty := by sorry
-      mono := by sorry
-      iUnion_nat := by sorry
-      m_iUnion := by sorry
-      trim_le := by sorry
-  }
+  -- `μ.measure` is only constrained on measurable sets, so it can't serve as `measureOf` directly.
+  Measure.ofMeasurable (fun E _ ↦ (μ.measure E).toENNReal) (by sorry) (by sorry)
 
 noncomputable def FinitelyAdditiveMeasure.isCountablyAdditive.toMeasure {X:Type*} {B: ConcreteBooleanAlgebra X} {μ: FinitelyAdditiveMeasure B} (h: μ.isCountablyAdditive) :
   @Measure X h.1.toSigmaAlgebra.measurableSpace := h.toCountablyAdditive.toMeasure
